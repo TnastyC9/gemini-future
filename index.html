@@ -3,547 +3,373 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jam Cruise Evolution</title>
-    <!-- Tailwind CSS CDN -->
+    <title>Jam Cruise: Time Machine</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons (as SVGs) -->
-    <script src="https://unpkg.com/lucide-react@latest/dist/lucide.min.js"></script>
-    <!-- Google Fonts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=Metal+Mania&display=swap" rel="stylesheet">
     
-    <style id="dynamic-styles">
-        /* This style block will be updated by JavaScript */
-        .font-serif { font-family: 'Metal Mania', cursive; letter-spacing: 0.1em; }
-        .font-mono { font-family: 'Space Mono', monospace; }
-        .font-syne { font-family: 'Syne', sans-serif; } /* Fallback font */
+    <style>
+        /* Dynamic CSS Variables for smooth color transitions */
+        :root {
+            --bg-primary: #dcb188;
+            --bg-secondary: #e6c29f;
+            --text-primary: #4a3b2a;
+            --accent-primary: #8c7051;
+            --accent-text: #dcb188;
+            --border-color: #4a3b2a;
+        }
 
-        .text-stroke {
-          -webkit-text-stroke: 2px black;
-          color: transparent;
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Custom Fonts */
+        .font-stone { font-family: 'Metal Mania', cursive; letter-spacing: 0.05em; }
+        .font-now { font-family: 'Syne', sans-serif; font-weight: 800; }
+        .font-future { font-family: 'Space Mono', monospace; letter-spacing: -0.05em; }
+
+        /* Era Specific Utilities */
+        .stone-border { border: 6px dashed var(--border-color); border-radius: 2rem 1rem 3rem 1rem; box-shadow: 8px 8px 0px rgba(0,0,0,0.1); }
+        .now-border { border: 4px solid var(--text-primary); box-shadow: 8px 8px 0px var(--text-primary); border-radius: 0; }
+        .future-border { border: 2px solid var(--accent-primary); box-shadow: 0 0 15px var(--accent-primary); border-radius: 12px; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); }
+
+        /* Glitch Effect for Future Era */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        .glitch-active:hover { animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite; }
+
+        /* Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 36px;
+            width: 36px;
+            border-radius: 50%;
+            background: var(--text-primary);
+            cursor: pointer;
+            margin-top: -14px;
+            border: 4px solid var(--bg-primary);
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: var(--text-primary);
+            border-radius: 4px;
         }
         
-        @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .animate-spin-slow { animation: spin-slow 12s linear infinite; }
-        
-        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-        .animate-marquee { display: inline-block; animation: marquee 20s linear infinite; white-space: nowrap; }
-
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 12px; }
-        ::-webkit-scrollbar-track { background: #dcb188; }
-        ::-webkit-scrollbar-thumb { background: #4a3b2a; border: 2px solid transparent; background-clip: content-box; }
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--text-primary); }
     </style>
 </head>
-<body id="app-container" class="min-h-screen transition-colors duration-700 bg-[#dcb188] overflow-x-hidden">
+<body class="min-h-screen overflow-x-hidden selection:bg-black selection:text-white">
 
-    <!-- NAVIGATION -->
-    <nav id="navbar" class="fixed top-0 w-full z-40 transition-all duration-700 bg-[#e6c29f] border-b-[6px] border-[#4a3b2a]">
+    <!-- MAIN NAVIGATION -->
+    <nav id="navbar" class="fixed top-0 w-full z-40 transition-all duration-500 border-b-4" style="background-color: var(--bg-secondary); border-color: var(--border-color);">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                <div class="flex items-center cursor-pointer" onclick="showPage('home')">
-                    <svg data-lucide="anchor" class="w-8 h-8 mr-2 era-text text-[#4a3b2a]"></svg>
-                    <span class="text-2xl font-black tracking-tighter era-text era-font font-serif text-[#4a3b2a]">
-                        JAM<span class="text-[#8c7051]">CRUISE</span>
+            <div class="flex justify-between items-center h-24">
+                <!-- Logo -->
+                <div class="flex items-center cursor-pointer group" onclick="switchPage('home')">
+                    <div id="nav-icon" class="mr-3 transition-transform group-hover:rotate-12">
+                        <i data-lucide="anchor" class="w-10 h-10"></i>
+                    </div>
+                    <span id="nav-logo" class="text-4xl leading-none uppercase select-none">
+                        JAM<br/><span style="color: var(--accent-primary)">CRUISE</span>
                     </span>
                 </div>
                 
-                <div class="hidden md:flex space-x-8">
-                    <button onclick="showPage('home')" class="era-font era-text font-serif text-[#4a3b2a] font-bold text-lg uppercase hover:underline decoration-wavy decoration-4 underline-offset-4 transition-all">VOYAGE</button>
-                    <button onclick="showPage('lineup')" class="era-font era-text font-serif text-[#4a3b2a] font-bold text-lg uppercase hover:underline decoration-wavy decoration-4 underline-offset-4 transition-all">TRIBE</button>
-                    <button onclick="showPage('cabins')" class="era-font era-text font-serif text-[#4a3b2a] font-bold text-lg uppercase hover:underline decoration-wavy decoration-4 underline-offset-4 transition-all">SHELTER</button>
-                    <button class="era-font era-accent-bg era-accent-text bg-[#8c7051] text-[#dcb188] px-6 py-2 font-bold uppercase transition-all duration-300 era-button hover:rotate-2 hover:scale-105 shadow-[8px_8px_0px_0px_#4a3b2a]">
-                        BARTER
-                    </button>
-                </div>
-
-                <div class="md:hidden">
-                    <button id="mobile-menu-btn" class="era-text text-[#4a3b2a]">
-                        <svg data-lucide="menu" size="32"></svg>
-                    </button>
-                    <button id="mobile-close-btn" class="era-text text-[#4a3b2a] hidden">
-                        <svg data-lucide="x" size="32"></svg>
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="switchPage('home')" class="nav-link text-lg uppercase hover:underline decoration-4 underline-offset-4 font-bold">Voyage</button>
+                    <button onclick="switchPage('lineup')" class="nav-link text-lg uppercase hover:underline decoration-4 underline-offset-4 font-bold">Tribe</button>
+                    <button onclick="switchPage('booking')" class="nav-link text-lg uppercase hover:underline decoration-4 underline-offset-4 font-bold">Shelter</button>
+                    <button id="nav-cta" class="px-8 py-3 font-bold uppercase transition-transform hover:scale-105 active:scale-95" style="background-color: var(--accent-primary); color: var(--accent-text);">
+                        Book Now
                     </button>
                 </div>
             </div>
-        </div>
-
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden era-bg bg-[#e6c29f] border-t-4 border-black">
-            <button onclick="showPage('home')" class="block w-full text-left px-4 py-4 text-xl font-bold era-text era-font font-serif text-[#4a3b2a] border-b-2 border-black/10">VOYAGE</button>
-            <button onclick="showPage('lineup')" class="block w-full text-left px-4 py-4 text-xl font-bold era-text era-font font-serif text-[#4a3b2a] border-b-2 border-black/10">TRIBE</button>
-            <button onclick="showPage('cabins')" class="block w-full text-left px-4 py-4 text-xl font-bold era-text era-font font-serif text-[#4a3b2a] border-b-2 border-black/10">SHELTER</button>
         </div>
     </nav>
 
-    <!-- PAGE CONTAINER -->
-    <main class="relative pt-20">
+    <!-- CONTENT CONTAINER -->
+    <main id="main-content" class="pt-24 pb-40 px-4 min-h-screen transition-opacity duration-300">
         
         <!-- HOME PAGE -->
-        <section id="page-home" class="page-content">
-            <div class="flex flex-col gap-32 pb-32">
-                <!-- HERO SECTION -->
-                <div class="min-h-screen flex flex-col justify-center items-center text-center px-4 pt-20 relative overflow-hidden">
-                    <div id="hero-bg-stone" class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/rocky-wall.png')] z-0 pointer-events-none"></div>
-                    <div id="hero-bg-future" class="absolute hidden inset-0 bg-[linear-gradient(rgba(0,255,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.1)_1px,transparent_1px)] bg-[size:40px_40px] z-0 pointer-events-none animate-pulse"></div>
-
-                    <div class="relative z-10 p-8 md:p-16 transition-all duration-500 era-border border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] rotate-1">
-                        <h1 class="era-font font-serif text-6xl md:text-9xl font-black mb-6 leading-none era-text text-[#4a3b2a]">
-                            <span id="glitch-text-jam" class="tracking-widest italic">JAM</span><br />
-                            <span class="text-transparent text-stroke">CRUISE</span>
-                        </h1>
-                        <p class="era-font font-serif text-xl md:text-2xl max-w-2xl mx-auto mb-8 era-text text-[#4a3b2a]">
-                            THE PRIMORDIAL RHYTHM OF THE SEA.
-                        </p>
-                        <svg data-lucide="arrow-down" class="mx-auto animate-bounce w-12 h-12 era-text text-[#4a3b2a]"></svg>
-                    </div>
-                </div>
-
-                <!-- CONTENT BLOCK 1 -->
-                <section class="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
-                    <div class="aspect-square flex items-center justify-center overflow-hidden transition-all duration-500 era-border border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] rounded-[40%_60%_70%_30%/40%_50%_60%_50%]">
-                        <div id="content-img-1" class="text-9xl">🗿</div>
-                    </div>
-                    <div class="p-8 era-border era-bg border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] bg-[#dcb188]">
-                        <h2 class="text-4xl md:text-6xl font-black mb-4 era-font era-text font-serif text-[#4a3b2a]">
-                            BEAT FIRE
-                        </h2>
-                        <p class="text-lg era-font era-text font-serif text-[#4a3b2a]">
-                            We bang rocks together. Sound good. Dance around fire. Water big. Boat wood.
-                        </p>
-                    </div>
-                </section>
-
-                <!-- MARQUEE -->
-                <div class="overflow-hidden py-4 era-accent-bg bg-[#8c7051] border-y-4 border-black">
-                    <div class="whitespace-nowrap animate-marquee">
-                        <span class="text-4xl font-black mx-4 era-font era-accent-text font-serif text-[#dcb188]">
-                            HUNT • GATHER • DANCE • REPEAT • HUNT • GATHER • DANCE • REPEAT •
-                        </span>
-                    </div>
-                </div>
+        <div id="page-home" class="page-section max-w-7xl mx-auto">
+            <!-- Hero -->
+            <div class="min-h-[80vh] flex flex-col justify-center items-center text-center relative">
+                <div id="hero-bg-pattern" class="absolute inset-0 opacity-10 pointer-events-none z-0 bg-[url('https://www.transparenttextures.com/patterns/rocky-wall.png')]"></div>
                 
-                <!-- CONTENT BLOCK 2 -->
-                <section class="container mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
-                    <div class="p-8 order-2 md:order-1 era-border era-bg border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] bg-[#dcb188]">
-                        <h2 class="text-4xl md:text-6xl font-black mb-4 era-font era-text font-serif text-[#4a3b2a]">
-                            THE CAVE
-                        </h2>
-                        <p class="text-lg era-font era-text font-serif text-[#4a3b2a]">
-                            Echo good here. Draw on wall. Sleep on ground. Star look nice.
-                        </p>
+                <div id="hero-card" class="relative z-10 p-12 max-w-4xl transition-all duration-500">
+                    <h1 id="hero-title" class="text-7xl md:text-9xl mb-6 leading-[0.85] uppercase break-words">
+                        RHYTHM<br/><span class="text-transparent" style="-webkit-text-stroke: 3px var(--text-primary);">OCEAN</span>
+                    </h1>
+                    <p id="hero-subtitle" class="text-xl md:text-2xl mb-10 max-w-2xl mx-auto font-bold">
+                        Bang rock. Hear sound. Good.
+                    </p>
+                    <div class="flex justify-center gap-4">
+                        <i data-lucide="music" class="w-12 h-12 animate-bounce"></i>
+                        <i data-lucide="waves" class="w-12 h-12 animate-bounce" style="animation-delay: 0.1s"></i>
+                        <i data-lucide="ship" class="w-12 h-12 animate-bounce" style="animation-delay: 0.2s"></i>
                     </div>
-                    <div class="aspect-square order-1 md:order-2 flex items-center justify-center overflow-hidden transition-all duration-500 era-border border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem]">
-                        <div class="w-full h-full era-accent-bg bg-[#8c7051] opacity-50 flex items-center justify-center">
-                            <svg data-lucide="music" size="120" class="era-accent-text text-[#dcb188]"></svg>
-                        </div>
-                    </div>
-                </section>
+                </div>
             </div>
-        </section>
+
+            <!-- Info Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-20">
+                <div class="info-card p-8 transition-all duration-300">
+                    <h2 class="text-4xl font-bold mb-4 uppercase">The Experience</h2>
+                    <p id="text-experience" class="text-lg leading-relaxed">
+                        We float on big wood. Sun hot. Water salty. Music loud.
+                    </p>
+                </div>
+                <div class="info-card p-8 transition-all duration-300 flex items-center justify-center" style="background-color: var(--bg-secondary)">
+                    <h2 class="text-8xl animate-pulse">?</h2>
+                </div>
+            </div>
+        </div>
 
         <!-- LINEUP PAGE -->
-        <section id="page-lineup" class="page-content hidden">
-            <div class="pt-32 pb-20 container mx-auto px-4 min-h-screen">
-                <h1 class="text-6xl md:text-9xl text-center mb-20 era-font era-text font-serif text-[#4a3b2a] font-black">
-                    THE TRIBE
-                </h1>
-                
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <!-- Artist data will be injected by JS -->
-                </div>
+        <div id="page-lineup" class="page-section max-w-7xl mx-auto hidden">
+            <h1 id="lineup-title" class="text-6xl md:text-9xl text-center mb-20 pt-20 uppercase font-black">The Tribe</h1>
+            <div id="artist-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Injected by JS -->
             </div>
-        </section>
+        </div>
 
         <!-- BOOKING PAGE -->
-        <section id="page-cabins" class="page-content hidden">
-            <div class="pt-32 pb-20 container mx-auto px-4 min-h-screen flex flex-col items-center justify-center">
-                <div class="max-w-3xl w-full p-8 md:p-16 relative era-bg era-border border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] bg-[#dcb188]">
-                    
-                    <div id="booking-future-bar" class="absolute top-0 left-0 w-full h-1 bg-[#0ff] animate-pulse hidden"></div>
-
-                    <h2 class="text-5xl md:text-7xl text-center mb-8 font-black era-font era-text font-serif text-[#4a3b2a]">
-                        CLAIM CAVE
-                    </h2>
-                    <p class="text-xl text-center mb-12 era-font era-text font-serif text-[#4a3b2a]">
-                        Give shiny rocks. Get dry spot on floating log. No refund if dinosaur eat you.
-                    </p>
-
-                    <form class="space-y-6">
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <input 
-                                type="text" 
-                                placeholder="NAME OF CLAN" 
-                                class="w-full p-4 bg-transparent era-border era-text era-font border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] text-[#4a3b2a] font-serif outline-none focus:bg-black/5"
-                            />
-                            <input 
-                                type="email" 
-                                placeholder="SMOKE SIGNAL" 
-                                class="w-full p-4 bg-transparent era-border era-text era-font border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] text-[#4a3b2a] font-serif outline-none focus:bg-black/5"
-                            />
-                        </div>
-                        
-                        <button type="button" class="w-full p-6 text-2xl font-bold uppercase era-accent-bg era-accent-text era-border era-font bg-[#8c7051] text-[#dcb188] border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] font-serif hover:brightness-110 transition-all active:scale-95">
-                            MAKE MARK
-                        </button>
-                    </form>
-
-                    <div class="mt-12 flex justify-center space-x-4 opacity-50">
-                        <svg data-lucide="skull" class="era-text text-[#4a3b2a]"></svg>
-                        <svg data-lucide="radio" class="era-text text-[#4a3b2a]"></svg>
-                        <svg data-lucide="zap" class="era-text text-[#4a3b2a]"></svg>
+        <div id="page-booking" class="page-section max-w-3xl mx-auto hidden pt-20">
+            <div id="booking-card" class="p-10 md:p-16 transition-all duration-500 relative overflow-hidden">
+                <h2 id="booking-title" class="text-5xl md:text-7xl mb-8 text-center uppercase font-black">Claim Spot</h2>
+                <p id="booking-desc" class="text-xl text-center mb-12">Trade shiny rocks for sleep place.</p>
+                
+                <form class="space-y-6" onsubmit="return false;">
+                    <div>
+                        <label class="block text-sm font-bold uppercase mb-2 tracking-widest">Identifier</label>
+                        <input type="text" class="w-full p-4 bg-transparent outline-none border-2 transition-all focus:pl-6" style="border-color: var(--text-primary);" placeholder="...">
                     </div>
-                </div>
+                    <div>
+                        <label class="block text-sm font-bold uppercase mb-2 tracking-widest">Signal</label>
+                        <input type="email" class="w-full p-4 bg-transparent outline-none border-2 transition-all focus:pl-6" style="border-color: var(--text-primary);" placeholder="...">
+                    </div>
+                    <button class="w-full p-6 text-2xl font-bold uppercase transition-all hover:brightness-110 mt-8" style="background-color: var(--text-primary); color: var(--bg-primary);">
+                        Seal Pact
+                    </button>
+                </form>
             </div>
-        </section>
+        </div>
 
     </main>
 
-    <!-- ERA BADGE -->
-    <div id="era-badge" class="fixed bottom-4 right-4 z-50 p-4 font-bold text-xl uppercase transition-all duration-500 era-border era-bg era-text border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem] bg-[#dcb188] text-[#4a3b2a]">
-        Current Era: STONE
+    <!-- TIME MACHINE CONTROLLER (Fixed Bottom) -->
+    <div class="fixed bottom-0 left-0 w-full z-50 p-4 border-t-4 shadow-2xl transition-all duration-500" style="background-color: var(--bg-secondary); border-color: var(--border-color);">
+        <div class="max-w-3xl mx-auto">
+            <div class="flex justify-between items-end mb-2 px-2">
+                <span class="text-sm font-bold uppercase tracking-widest opacity-70">10,000 BC</span>
+                <span class="text-sm font-bold uppercase tracking-widest opacity-70">2025 AD</span>
+                <span class="text-sm font-bold uppercase tracking-widest opacity-70">3025 AD</span>
+            </div>
+            
+            <div class="relative h-12 flex items-center">
+                <input type="range" min="0" max="2" value="0" step="1" id="time-slider" oninput="updateEra(this.value)">
+            </div>
+            
+            <div class="text-center mt-2">
+                <span id="era-label" class="text-2xl font-black uppercase tracking-[0.2em]">STONE AGE</span>
+            </div>
+        </div>
     </div>
-    
-    <!-- FOOTER -->
-    <footer id="footer" class="py-12 text-center border-t-4 border-black bg-black text-white">
-        <p class="font-mono text-sm opacity-50 era-font font-serif">
-            CREATED IN 10,000 BC
-        </p>
-    </footer>
 
     <script>
-        // --- DATA ---
-        const artistData = [
-            { stone: 'THE HOWLERS', now: 'GALACTIC', future: 'CYBER-FUNK UNIT 9' },
-            { stone: 'ROCK BANGERS', now: 'LETTUCE', future: 'NEURAL_NET_JAZZ' },
-            { stone: 'MAMMOTH TUSK', now: 'PIGEONS PING PONG', future: 'THE GLITCH MOB' },
-            { stone: 'FIRE STARTERS', now: 'DUMPSTAPHUNK', future: 'ROBO-SOUL' },
-            { stone: 'CLAY POT', now: 'THE MOTET', future: 'BINARY STAR SYSTEM' },
-            { stone: 'STICK SMASH', now: 'TAUK', future: 'QUANTUM BASS' },
+        // --- STATE & DATA ---
+        const eras = [
+            {
+                id: 'stone',
+                name: 'STONE AGE',
+                colors: { bg: '#dcb188', bgSec: '#e6c29f', text: '#4a3b2a', accent: '#8c7051', accentText: '#dcb188' },
+                fontClass: 'font-stone',
+                borderClass: 'stone-border',
+                content: {
+                    navCta: 'Barter',
+                    heroTitle: 'RHYTHM<br/><span class="text-transparent" style="-webkit-text-stroke: 3px var(--text-primary);">OCEAN</span>',
+                    heroSubtitle: 'Bang rock. Hear sound. Good.',
+                    expText: 'We float on big wood. Sun hot. Water salty. Music loud.',
+                    bookingTitle: 'CLAIM SPOT',
+                    bookingDesc: 'Trade shiny rocks for sleep place.',
+                    lineupTitle: 'THE TRIBE',
+                    artists: ['The Howlers', 'Rock Bangers', 'Mammoth Tusk', 'Fire Starters', 'Clay Pot', 'Stick Smash']
+                }
+            },
+            {
+                id: 'now',
+                name: 'NEO-BRUTALISM',
+                colors: { bg: '#F3F3F3', bgSec: '#FFFFFF', text: '#000000', accent: '#FF4D00', accentText: '#FFFFFF' },
+                fontClass: 'font-now',
+                borderClass: 'now-border',
+                content: {
+                    navCta: 'Book Cabin',
+                    heroTitle: 'JAM<br/><span class="text-transparent" style="-webkit-text-stroke: 3px var(--text-primary);">CRUISE</span>',
+                    heroSubtitle: 'The ultimate musical voyage. 5 Days. Open Sea. Pure Funk.',
+                    expText: 'Experience the pool deck like never before. Luxury meets raw energy.',
+                    bookingTitle: 'SECURE CABIN',
+                    bookingDesc: 'Don\'t miss the boat. 95% Sold Out.',
+                    lineupTitle: 'THE LINEUP',
+                    artists: ['Galactic', 'Lettuce', 'Pigeons Ping Pong', 'Dumpstaphunk', 'The Motet', 'Tauk']
+                }
+            },
+            {
+                id: 'future',
+                name: 'CYBER-FUTURE',
+                colors: { bg: '#050505', bgSec: '#111111', text: '#00FF9D', accent: '#D600FF', accentText: '#FFFFFF' },
+                fontClass: 'font-future',
+                borderClass: 'future-border',
+                content: {
+                    navCta: 'Initialize',
+                    heroTitle: 'SONIC<br/><span class="text-transparent" style="-webkit-text-stroke: 1px var(--text-primary);">NEXUS</span>',
+                    heroSubtitle: 'Direct Neural Upload Sequence Initiated. Prepare for Bass.',
+                    expText: 'Gravity-free dancing zones enabled. Holographic funk modules active.',
+                    bookingTitle: 'UPLOAD SELF',
+                    bookingDesc: 'Transfer consciousness to server block 7A.',
+                    lineupTitle: 'DATABASE',
+                    artists: ['Cyber-Unit 9', 'Neural_Net_Jazz', 'The Glitch Mob', 'Robo-Soul', 'Binary Star', 'Quantum Bass']
+                }
+            }
         ];
 
-        // --- ERA STYLES ---
-        const eraStyles = {
-            stone: {
-                name: 'STONE',
-                bg: 'bg-[#dcb188]',
-                text: 'text-[#4a3b2a]',
-                accentBg: 'bg-[#8c7051]',
-                accentText: 'text-[#dcb188]',
-                font: 'font-serif',
-                border: 'border-[6px] border-[#4a3b2a] border-dashed rounded-[2rem] rounded-tl-none rounded-br-[3rem]',
-                button: 'hover:rotate-2 hover:scale-105 shadow-[8px_8px_0px_0px_#4a3b2a]',
-                nav: 'bg-[#e6c29f] border-b-[6px] border-[#4a3b2a]',
-                decoration: 'decoration-wavy',
-                scrollbar: `::-webkit-scrollbar-track { background: #dcb188; } ::-webkit-scrollbar-thumb { background: #4a3b2a; border: 2px solid transparent; background-clip: content-box; }`
-            },
-            now: {
-                name: 'NOW',
-                bg: 'bg-[#F4F4F0]',
-                text: 'text-black',
-                accentBg: 'bg-[#FF5DCD]',
-                accentText: 'text-black',
-                font: 'font-mono',
-                border: 'border-[4px] border-black shadow-[8px_8px_0px_0px_#000]',
-                button: 'hover:-translate-y-1 hover:translate-x-1 hover:shadow-none transition-all',
-                nav: 'bg-white border-b-[4px] border-black',
-                decoration: 'decoration-solid',
-                scrollbar: `::-webkit-scrollbar-track { background: #F4F4F0; } ::-webkit-scrollbar-thumb { background: #FF5DCD; border: 2px solid transparent; background-clip: content-box; }`
-            },
-            future: {
-                name: 'FUTURE',
-                bg: 'bg-[#050505]',
-                text: 'text-[#0ff]',
-                accentBg: 'bg-[#f0f]',
-                accentText: 'text-white',
-                font: 'font-mono',
-                border: 'border-[2px] border-[#0ff] shadow-[0px_0px_20px_rgba(0,255,255,0.5)] rounded-none',
-                button: 'hover:bg-[#0ff] hover:text-black hover:shadow-[0px_0px_40px_#0ff]',
-                nav: 'bg-[#000] border-b-[1px] border-[#0ff] backdrop-blur-md bg-opacity-80',
-                decoration: 'decoration-dotted',
-                scrollbar: `::-webkit-scrollbar-track { background: #000; } ::-webkit-scrollbar-thumb { background: #0ff; border: 2px solid transparent; background-clip: content-box; }`
+        let currentEraIndex = 0;
+
+        // --- CORE FUNCTIONS ---
+
+        function updateEra(val) {
+            currentEraIndex = parseInt(val);
+            const era = eras[currentEraIndex];
+            const root = document.documentElement;
+
+            // 1. Update CSS Variables
+            root.style.setProperty('--bg-primary', era.colors.bg);
+            root.style.setProperty('--bg-secondary', era.colors.bgSec);
+            root.style.setProperty('--text-primary', era.colors.text);
+            root.style.setProperty('--accent-primary', era.colors.accent);
+            root.style.setProperty('--accent-text', era.colors.accentText);
+            root.style.setProperty('--border-color', era.colors.text); // Borders usually match text color
+
+            // 2. Update Text Content
+            document.getElementById('era-label').innerText = era.name;
+            document.getElementById('nav-cta').innerText = era.content.navCta;
+            
+            // Update Home Content
+            document.getElementById('hero-title').innerHTML = era.content.heroTitle;
+            document.getElementById('hero-subtitle').innerText = era.content.heroSubtitle;
+            document.getElementById('text-experience').innerText = era.content.expText;
+
+            // Update Booking Content
+            document.getElementById('booking-title').innerText = era.content.bookingTitle;
+            document.getElementById('booking-desc').innerText = era.content.bookingDesc;
+            document.getElementById('lineup-title').innerText = era.content.lineupTitle;
+
+            // 3. Handle Classes (Fonts & Borders)
+            const allFontClasses = eras.map(e => e.fontClass);
+            const allBorderClasses = eras.map(e => e.borderClass);
+            
+            // Helper to swap classes on an element
+            const swapClasses = (el, newClass, allClasses) => {
+                if(!el) return;
+                el.classList.remove(...allClasses);
+                el.classList.add(newClass);
+            };
+
+            // Apply Fonts globally
+            swapClasses(document.body, era.fontClass, allFontClasses);
+
+            // Apply Borders to specific containers
+            const borderedElements = [
+                document.getElementById('hero-card'),
+                document.getElementById('booking-card'),
+                ...document.querySelectorAll('.info-card')
+            ];
+            
+            borderedElements.forEach(el => swapClasses(el, era.borderClass, allBorderClasses));
+
+            // Special Future Effects
+            if(era.id === 'future') {
+                document.body.classList.add('tracking-wider');
+                document.getElementById('hero-title').classList.add('glitch-active');
+                document.getElementById('hero-bg-pattern').style.backgroundImage = "linear-gradient(rgba(0, 255, 157, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 157, 0.1) 1px, transparent 1px)";
+                document.getElementById('hero-bg-pattern').style.backgroundSize = "20px 20px";
+            } else if (era.id === 'stone') {
+                document.body.classList.remove('tracking-wider');
+                document.getElementById('hero-title').classList.remove('glitch-active');
+                document.getElementById('hero-bg-pattern').style.backgroundImage = "url('https://www.transparenttextures.com/patterns/rocky-wall.png')";
+                document.getElementById('hero-bg-pattern').style.backgroundSize = "auto";
+            } else {
+                document.body.classList.remove('tracking-wider');
+                document.getElementById('hero-title').classList.remove('glitch-active');
+                document.getElementById('hero-bg-pattern').style.backgroundImage = "none";
             }
-        };
 
-        const allEraStyles = Object.values(eraStyles).reduce((acc, era) => {
-            return acc.concat(
-                era.bg, era.text, era.accentBg, era.accentText, 
-                era.font, era.border, era.button, era.nav, era.decoration
-            );
-        }, []);
-        
-        const allFontStyles = [eraStyles.stone.font, eraStyles.now.font, eraStyles.future.font];
-        const allBorderStyles = [eraStyles.stone.border, eraStyles.now.border, eraStyles.future.border];
-        const allButtonStyles = [eraStyles.stone.button, eraStyles.now.button, eraStyles.future.button];
-
-        // --- GLOBAL STATE ---
-        let currentEra = 'stone';
-        let currentPage = 'home';
-
-        // --- HELPERS ---
-        function getEraForProgress(progress) {
-            if (progress < 0.35) return 'stone';
-            if (progress < 0.70) return 'now';
-            return 'future';
+            // Re-render Lineup if visible
+            renderLineup();
         }
 
-        // --- PAGE ROUTING ---
-        function showPage(pageId) {
-            currentPage = pageId;
-            document.querySelectorAll('.page-content').forEach(page => {
-                page.classList.add('hidden');
+        function switchPage(pageId) {
+            // Hide all
+            ['page-home', 'page-lineup', 'page-booking'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
             });
-            document.getElementById(`page-${pageId}`).classList.remove('hidden');
             
-            // Close mobile menu
-            document.getElementById('mobile-menu').classList.add('hidden');
-            document.getElementById('mobile-menu-btn').classList.remove('hidden');
-            document.getElementById('mobile-close-btn').classList.add('hidden');
+            // Show target
+            const target = document.getElementById(`page-${pageId}`);
+            target.classList.remove('hidden');
+            target.classList.add('animate-fade-in');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            
-            // We must re-run the scroll handler to apply correct styles for the top of the page
-            handleScroll();
+            // If switching to lineup, make sure it's rendered
+            if(pageId === 'lineup') renderLineup();
         }
 
-        // --- DYNAMIC CONTENT ---
-        function updatePageContent(era) {
-            // Home Page
-            const heroTitle = document.querySelector('#page-home h1');
-            const heroSubtitle = document.querySelector('#page-home h1 + p');
-            const heroImg = document.getElementById('content-img-1');
-            const content1Title = document.querySelector('#page-home section:nth-of-type(2) h2');
-            const content1Text = document.querySelector('#page-home section:nth-of-type(2) p');
-            const marqueeText = document.querySelector('.animate-marquee span');
-            const content2Title = document.querySelector('#page-home section:nth-of-type(3) h2');
-            const content2Text = document.querySelector('#page-home section:nth-of-type(3) p');
-            const heroBgStone = document.getElementById('hero-bg-stone');
-            const heroBgFuture = document.getElementById('hero-bg-future');
-            const glitchTextJam = document.getElementById('glitch-text-jam');
-            
-            // Lineup Page
-            const lineupTitle = document.querySelector('#page-lineup h1');
-            const lineupGrid = document.querySelector('#page-lineup .grid');
+        function renderLineup() {
+            const era = eras[currentEraIndex];
+            const grid = document.getElementById('artist-grid');
+            const allBorderClasses = eras.map(e => e.borderClass);
 
-            // Booking Page
-            const bookingTitle = document.querySelector('#page-cabins h2');
-            const bookingText = document.querySelector('#page-cabins p');
-            const bookingForm = document.querySelector('#page-cabins form');
-            const bookingBar = document.getElementById('booking-future-bar');
-
-            // Footer
-            const footerText = document.querySelector('#footer p');
-
-            // Era Badge
-            document.getElementById('era-badge').innerText = `Current Era: ${era.name}`;
-
-            if (era.name === 'STONE') {
-                heroTitle.innerHTML = `<span id="glitch-text-jam" class="tracking-widest italic">JAM</span><br /><span class="text-transparent text-stroke">CRUISE</span>`;
-                heroSubtitle.innerText = 'THE PRIMORDIAL RHYTHM OF THE SEA.';
-                heroImg.innerHTML = '🗿';
-                content1Title.innerText = 'BEAT FIRE';
-                content1Text.innerText = 'We bang rocks together. Sound good. Dance around fire. Water big. Boat wood.';
-                marqueeText.innerHTML = 'HUNT • GATHER • DANCE • REPEAT • HUNT • GATHER • DANCE • REPEAT •';
-                content2Title.innerText = 'THE CAVE';
-                content2Text.innerText = 'Echo good here. Draw on wall. Sleep on ground. Star look nice.';
-                heroBgStone.classList.remove('hidden');
-                heroBgFuture.classList.add('hidden');
-
-                if (lineupTitle) lineupTitle.innerText = 'THE TRIBE';
-                
-                if (bookingTitle) bookingTitle.innerText = 'CLAIM CAVE';
-                if (bookingText) bookingText.innerText = 'Give shiny rocks. Get dry spot on floating log. No refund if dinosaur eat you.';
-                if (bookingForm) {
-                    bookingForm.querySelector('input[type="text"]').placeholder = 'NAME OF CLAN';
-                    bookingForm.querySelector('input[type="email"]').placeholder = 'SMOKE SIGNAL';
-                    bookingForm.querySelector('button').innerText = 'MAKE MARK';
-                }
-                if (bookingBar) bookingBar.classList.add('hidden');
-                
-                footerText.innerText = 'CREATED IN 10,000 BC';
-            
-            } else if (era.name === 'NOW') {
-                heroTitle.innerHTML = `<span id="glitch-text-jam">JAM</span><br /><span class="text-transparent text-stroke">CRUISE</span>`;
-                heroSubtitle.innerText = 'THE ULTIMATE FLOATING FESTIVAL EXPERIENCE.';
-                heroImg.innerHTML = '<div class="text-9xl animate-spin-slow">💿</div>';
-                content1Title.innerText = 'POOL DECK';
-                content1Text.innerText = 'Experience 5 days of non-stop funk, jazz, and electronic music on the open ocean.';
-                marqueeText.innerHTML = 'EAT • SLEEP • JAM • REPEAT • EAT • SLEEP • JAM • REPEAT •';
-                content2Title.innerText = 'JAM ROOM';
-                content2Text.innerText = 'The legendary Jam Room runs until sunrise with improvisational supergroups.';
-                heroBgStone.classList.add('hidden');
-                heroBgFuture.classList.add('hidden');
-
-                if (lineupTitle) lineupTitle.innerText = 'LINEUP';
-
-                if (bookingTitle) bookingTitle.innerText = 'SECURE CABIN';
-                if (bookingText) bookingText.innerText = "Don't miss the boat. Payment plans available. 95% Sold Out.";
-                if (bookingForm) {
-                    bookingForm.querySelector('input[type="text"]').placeholder = 'FULL NAME';
-                    bookingForm.querySelector('input[type="email"]').placeholder = 'EMAIL ADDRESS';
-                    bookingForm.querySelector('button').innerText = 'SUBMIT DEPOSIT';
-                }
-                if (bookingBar) bookingBar.classList.add('hidden');
-
-                footerText.innerText = 'CREATED IN 2025';
-
-            } else { // FUTURE
-                heroTitle.innerHTML = `<span id="glitch-text-jam" class="animate-pulse drop-shadow-[2px_2px_0px_#f0f]">JAM</span><br /><span class="text-[#f0f]">CRUISE</span>`;
-                heroSubtitle.innerText = 'INTERSTELLAR AUDIO VOYAGE SEQUENCE INITIATED.';
-                heroImg.innerHTML = '<div class="text-9xl animate-pulse blur-[1px] text-[#0ff]">👾</div>';
-                content1Title.innerText = 'NEURAL LINK';
-                content1Text.innerText = 'Direct neural uploads of pure sonic data. No ears required. Experience gravity-free dancing.';
-                marqueeText.innerHTML = 'UPLOAD • SYNC • LOOP • REBOOT • UPLOAD • SYNC • LOOP • REBOOT •';
-                content2Title.innerText = 'HOLO-DECK';
-                content2Text.innerText = 'Holographic avatars perform infinite sets generated by AI jazz algorithms.';
-                heroBgStone.classList.add('hidden');
-                heroBgFuture.classList.remove('hidden');
-
-                if (lineupTitle) lineupTitle.innerText = 'DATABASE';
-                
-                if (bookingTitle) bookingTitle.innerText = 'UPLOAD CONSCIOUSNESS';
-                if (bookingText) bookingText.innerText = 'Transfer credits to secure cryo-pod. Immortality packages available.';
-                if (bookingForm) {
-                    bookingForm.querySelector('input[type="text"]').placeholder = 'DESIGNATION';
-                    bookingForm.querySelector('input[type="email"]').placeholder = 'NEURAL PORT ID';
-                    bookingForm.querySelector('button').innerText = 'INITIATE TRANSFER';
-                }
-                if (bookingBar) bookingBar.classList.remove('hidden');
-
-                footerText.innerText = 'CREATED IN 3025';
-            }
-            
-            // Update Lineup Grid (if on lineup page)
-            if (lineupGrid) {
-                lineupGrid.innerHTML = artistData.map((band, i) => {
-                    const bandName = era.name === 'STONE' ? band.stone : era.name === 'NOW' ? band.now : band.future;
-                    return `
-                        <div class="group relative transition-all duration-300 ${era.button}">
-                            <div class="absolute inset-0 translate-x-2 translate-y-2 ${era.accentBg} transition-transform group-hover:translate-x-4 group-hover:translate-y-4"></div>
-                            <div class="relative h-full p-8 flex flex-col justify-between ${era.bg} ${era.border}">
-                                <div class="mb-8">
-                                    <div class="inline-block px-3 py-1 text-sm font-bold mb-4 ${era.font} ${era.text} border-2 ${era.name === 'FUTURE' ? 'border-[#0ff]' : 'border-black'}">
-                                        ${i === 0 ? 'HEADLINER' : 'FEATURED'}
-                                    </div>
-                                    <h3 class="text-3xl md:text-4xl font-black leading-none ${era.font} ${era.text}">
-                                        ${bandName}
-                                    </h3>
-                                </div>
-                                <div class="w-full h-12 ${era.accentBg} opacity-20 group-hover:opacity-100 transition-opacity flex items-center overflow-hidden">
-                                    <div class="flex space-x-1 w-full justify-center items-end h-full pb-2">
-                                        ${[...Array(10)].map(() => `<div class="w-2" style="background: currentColor; height: ${Math.random() * 100}%"></div>`).join('')}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-        }
-        
-        // --- STYLE UPDATER ---
-        function updateElementClasses(selector, newClasses, classesToRemove) {
-            document.querySelectorAll(selector).forEach(el => {
-                el.classList.remove(...classesToRemove);
-                el.classList.add(...newClasses.split(' '));
-            });
+            grid.innerHTML = era.content.artists.map((artist, i) => `
+                <div class="artist-card p-8 flex flex-col justify-between h-64 group hover:scale-105 transition-transform ${era.borderClass}" style="background-color: var(--bg-secondary)">
+                    <div>
+                        <span class="inline-block px-2 py-1 text-xs font-bold border mb-4" style="border-color: var(--text-primary)">
+                            ${i === 0 ? 'HEADLINER' : 'ARTIST'}
+                        </span>
+                        <h3 class="text-3xl font-bold leading-none uppercase">${artist}</h3>
+                    </div>
+                    <div class="w-full h-2 mt-4 opacity-20 group-hover:opacity-100 transition-opacity" style="background-color: var(--accent-primary)"></div>
+                </div>
+            `).join('');
         }
 
-        // --- MAIN SCROLL HANDLER ---
-        function handleScroll() {
-            const totalScroll = document.documentElement.scrollTop;
-            const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            let progress = 0;
-            
-            if (windowHeight > 0) {
-                progress = Math.max(0, Math.min(1, totalScroll / windowHeight));
-            } else if (currentPage !== 'home') {
-                // If not on home page, and no scroll, lock to top era
-                progress = 0;
-            }
-
-            // On non-home pages, we lock the era to whatever the top of the page is.
-            // On the home page, it's dynamic.
-            if (currentPage !== 'home') {
-                progress = 0;
-            }
-
-            const newEraName = getEraForProgress(progress);
-            
-            if (newEraName !== currentEra) {
-                currentEra = newEraName;
-                const era = eraStyles[currentEra];
-                
-                // Update dynamic scrollbar
-                document.getElementById('dynamic-styles').innerHTML = `
-                    .font-serif { font-family: 'Metal Mania', cursive; letter-spacing: 0.1em; }
-                    .font-mono { font-family: 'Space Mono', monospace; }
-                    .font-syne { font-family: 'Syne', sans-serif; }
-                    .text-stroke { -webkit-text-stroke: 2px black; color: transparent; }
-                    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-                    .animate-spin-slow { animation: spin-slow 12s linear infinite; }
-                    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
-                    .animate-marquee { display: inline-block; animation: marquee 20s linear infinite; white-space: nowrap; }
-                    ::-webkit-scrollbar { width: 12px; } ${era.scrollbar}
-                `;
-
-                // Update Body
-                document.getElementById('app-container').classList.remove(...Object.values(eraStyles).map(e => e.bg));
-                document.getElementById('app-container').classList.add(era.bg);
-
-                // Update Navbar
-                document.getElementById('navbar').classList.remove(...Object.values(eraStyles).map(e => e.nav));
-                document.getElementById('navbar').classList.add(...era.nav.split(' '));
-                
-                // Update all simple elements
-                updateElementClasses('.era-bg', era.bg, Object.values(eraStyles).map(e => e.bg));
-                updateElementClasses('.era-text', era.text, Object.values(eraStyles).map(e => e.text));
-                updateElementClasses('.era-accent-bg', era.accentBg, Object.values(eraStyles).map(e => e.accentBg));
-                updateElementClasses('.era-accent-text', era.accentText, Object.values(eraStyles).map(e.img, .accentText));
-                updateElementClasses('.era-font', era.font, allFontStyles);
-                
-                // Update complex elements
-                updateElementClasses('.era-border', era.border, allBorderStyles);
-                updateElementClasses('.era-button', era.button, allButtonStyles);
-                
-                // Update Nav button text
-                const navButton = document.querySelector('nav .era-button');
-                if (navButton) {
-                    if (era.name === 'STONE') navButton.innerText = 'BARTER';
-                    else if (era.name === 'NOW') navButton.innerText = 'BOOK NOW';
-                    else navButton.innerText = 'INITIATE';
-                }
-
-                // Update page content
-                updatePageContent(era);
-
-                // Re-initialize Lucide icons
-                lucide.createIcons();
-            }
-        }
-
-        // --- EVENT LISTENERS ---
-        window.addEventListener('scroll', handleScroll);
-        window.addEventListener('resize', handleScroll);
-        
-        // Mobile Menu Toggle
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-            document.getElementById('mobile-menu').classList.remove('hidden');
-            document.getElementById('mobile-menu-btn').classList.add('hidden');
-            document.getElementById('mobile-close-btn').classList.remove('hidden');
-        });
-        document.getElementById('mobile-close-btn').addEventListener('click', () => {
-            document.getElementById('mobile-menu').classList.add('hidden');
-            document.getElementById('mobile-menu-btn').classList.remove('hidden');
-            document.getElementById('mobile-close-btn').classList.add('hidden');
-        });
-
-        // --- INITIALIZATION ---
+        // --- INIT ---
         document.addEventListener('DOMContentLoaded', () => {
-            handleScroll(); // Run once on load
-            lucide.createIcons(); // Initialize icons
+            lucide.createIcons();
+            updateEra(0); // Start at Stone Age
         });
+
     </script>
 </body>
 </html>
